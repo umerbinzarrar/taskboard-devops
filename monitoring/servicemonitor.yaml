@@ -1,0 +1,20 @@
+# Tells Prometheus to scrape /metrics from every TaskBoard service
+# (Services labelled monitoring=taskboard) every 15 seconds.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: taskboard
+  namespace: monitoring
+  labels:
+    app: taskboard
+spec:
+  namespaceSelector:
+    matchNames:
+      - taskboard
+  selector:
+    matchLabels:
+      monitoring: taskboard
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

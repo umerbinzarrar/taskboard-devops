@@ -1,0 +1,3 @@
+selenium~=4.55
+pytest~=9.2
+pytest-html~=4.2

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskBoard</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .stats { display: flex; gap: 12px; margin: 20px 0; }
+    .stat { flex: 1; border: 1px solid #ccc; border-radius: 6px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 28px; }
+    form.add { display: flex; gap: 8px; }
+    form.add input { flex: 1; padding: 8px; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee; padding: 8px 0; }
+    li .task-title { flex: 1; }
+    li.done .task-title { text-decoration: line-through; color: #888; }
+    .error { background: #fdecea; border: 1px solid #f5c2c0; padding: 10px; border-radius: 6px; }
+    footer { margin-top: 32px; font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1 id="page-heading">TaskBoard</h1>
+  <p>A small microservices demo: web front end, task service, stats service and PostgreSQL.</p>
+ 
+  {% if error %}<p class="error" id="error-message" data-testid="error-message">{{ error }}</p>{% endif %}
+ 
+  {% if stats %}
+  <section class="stats" data-testid="stats">
+    <div class="stat">Total<strong id="stat-total">{{ stats.total }}</strong></div>
+    <div class="stat">Done<strong id="stat-done">{{ stats.done }}</strong></div>
+    <div class="stat">Pending<strong id="stat-pending">{{ stats.pending }}</strong></div>
+    <div class="stat">Complete<strong id="stat-percent">{{ stats.percent_done }}%</strong></div>
+  </section>
+  {% endif %}
+ 
+  <form class="add" id="add-form" method="post" action="/add">
+    <label for="title" hidden>Task title</label>
+    <input id="title" name="title" maxlength="200" placeholder="What needs to be done?">
+    <button id="add-button" type="submit">Add task</button>
+  </form>
+ 
+  <ul id="task-list">
+    {% for task in tasks %}
+    <li class="task {% if task.done %}done{% endif %}" data-testid="task-{{ task.id }}">
+      <span class="task-title">{{ task.title }}</span>
+      <form method="post" action="/tasks/{{ task.id }}/toggle">
+        <input type="hidden" name="done" value="{{ 'false' if task.done else 'true' }}">
+        <button class="toggle-button" type="submit">{{ 'Undo' if task.done else 'Done' }}</button>
+      </form>
+      <form method="post" action="/tasks/{{ task.id }}/delete">
+        <button class="delete-button" type="submit">Delete</button>
+      </form>
+    </li>
+    {% else %}
+    <li id="empty-message">No tasks yet.</li>
+    {% endfor %}
+  </ul>
+ 
+  <footer>
+    Version <span id="version">{{ version }}</span> &middot; served by pod <span id="pod-name">{{ pod_name }}</span>
+  </footer>
+</body>
+</html>

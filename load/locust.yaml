@@ -1,0 +1,55 @@
+# Locust load-testing tool with its web UI on NodePort 30089.
+# The locustfile comes from the ConfigMap "locustfile" (created from load/locustfile.py).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: locust
+  namespace: loadtest
+  labels:
+    app: locust
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: locust
+  template:
+    metadata:
+      labels:
+        app: locust
+    spec:
+      containers:
+        - name: locust
+          image: locustio/locust:latest
+          args: ["-f", "/mnt/locust/locustfile.py", "--host", "http://web.taskboard.svc.cluster.local"]
+          ports:
+            - name: web-ui
+              containerPort: 8089
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: locustfile
+              mountPath: /mnt/locust
+      volumes:
+        - name: locustfile
+          configMap:
+            name: locustfile
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: locust
+  namespace: loadtest
+spec:
+  type: NodePort
+  selector:
+    app: locust
+  ports:
+    - name: web-ui
+      port: 8089
+      targetPort: web-ui
+      nodePort: 30089
