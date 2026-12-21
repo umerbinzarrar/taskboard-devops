@@ -38,7 +38,7 @@ def fetch_tasks():
 def compute_stats(tasks):
     total = len(tasks)
     done = sum(1 for task in tasks if task.get("done"))
-    percent = round(done * 10 / total) if total else 0
+    percent = round(done * 100 / total) if total else 0
     return {"total": total, "done": done, "pending": total - done, "percent_done": percent}
  
  
