@@ -288,11 +288,17 @@ pipeline {
                     kubectl -n $K8S_NAMESPACE delete pvc --all --ignore-not-found
                     kubectl delete pv taskboard-postgres-pv --ignore-not-found
                     minikube ssh -- sudo rm -rf /data/taskboard-postgres
-                    kubectl delete namespace $K8S_NAMESPACE --ignore-not-found
+                    kubectl delete namespace $K8S_NAMESPACE --ignore-not-found --timeout=120s || true
  
                     echo "--- Removing Prometheus and Grafana ---"
                     helm uninstall monitoring --namespace monitoring || true
-                    kubectl delete namespace monitoring --ignore-not-found
+                    # The operator is removed with the chart, so its custom resources can keep a finalizer
+                    # that nothing clears. Clear it, and never wait for the namespace longer than 2 minutes.
+                    for r in $(kubectl api-resources --api-group=monitoring.coreos.com -o name); do
+                        kubectl -n monitoring get $r -o name 2>/dev/null \
+                            | xargs -r -I{} kubectl -n monitoring patch {} --type=merge -p '{"metadata":{"finalizers":null}}' || true
+                    done
+                    kubectl delete namespace monitoring --ignore-not-found --timeout=120s || true
  
                     echo "--- Removing Docker containers and images ---"
                     pkill -f "[s]ocat TCP-LISTEN:300" || true
