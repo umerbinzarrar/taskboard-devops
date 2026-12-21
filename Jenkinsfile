@@ -295,7 +295,7 @@ pipeline {
                     kubectl delete namespace monitoring --ignore-not-found
  
                     echo "--- Removing Docker containers and images ---"
-                    pkill -f "socat TCP-LISTEN:300" || true
+                    pkill -f "[s]ocat TCP-LISTEN:300" || true
                     docker ps -aq --filter label=project=taskboard | xargs -r docker rm -f
                     docker images -q --filter "reference=${DOCKERHUB_USER}/taskboard-*" | sort -u | xargs -r docker rmi -f
                     docker images -q --filter "reference=taskboard-functional-tests" | sort -u | xargs -r docker rmi -f
